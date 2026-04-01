@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { CheckCircle, Download, ArrowRight } from 'lucide-react'
-import { stripe } from '@/lib/stripe'
+import { getStripe } from '@/lib/stripe'
 import { createClient } from '@/lib/supabase/server'
 import { Button } from '@/components/ui/button'
 import type { Product } from '@/lib/types'
@@ -27,7 +27,7 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
   // Retrieve checkout session from Stripe
   let session
   try {
-    session = await stripe.checkout.sessions.retrieve(sessionId, {
+    session = await getStripe().checkout.sessions.retrieve(sessionId, {
       expand: ['line_items'],
     })
   } catch {

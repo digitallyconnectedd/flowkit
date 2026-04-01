@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { headers } from 'next/headers'
-import { stripe } from '@/lib/stripe'
+import { getStripe } from '@/lib/stripe'
 import { createClient } from '@/lib/supabase/server'
 import type { Product } from '@/lib/types'
 
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     const typedProducts = products as Product[]
 
     // Create Stripe checkout session
-    const session = await stripe.checkout.sessions.create({
+    const session = await getStripe().checkout.sessions.create({
       mode: 'payment',
       customer_email: user.email,
       line_items: typedProducts.map((product) => ({

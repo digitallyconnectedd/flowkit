@@ -1,6 +1,12 @@
 import { Resend } from 'resend'
 
-export const resend = new Resend(process.env.RESEND_API_KEY)
+function getResendClient() {
+  const apiKey = process.env.RESEND_API_KEY
+  if (!apiKey) {
+    throw new Error('Missing RESEND_API_KEY environment variable')
+  }
+  return new Resend(apiKey)
+}
 
 const FROM_EMAIL = process.env.EMAIL_FROM || 'FlowKit <noreply@flowkit.app>'
 
@@ -15,7 +21,7 @@ export async function sendPurchaseConfirmation({
   productNames: string[]
   downloadLinks: { name: string; url: string }[]
 }) {
-  const { data, error } = await resend.emails.send({
+  const { data, error } = await getResendClient().emails.send({
     from: FROM_EMAIL,
     to,
     subject: 'Your FlowKit Purchase - Download Links Inside',
@@ -51,7 +57,7 @@ export async function sendWelcomeEmail({
   to: string
   name?: string
 }) {
-  const { data, error } = await resend.emails.send({
+  const { data, error } = await getResendClient().emails.send({
     from: FROM_EMAIL,
     to,
     subject: 'Welcome to FlowKit Newsletter',
@@ -105,7 +111,7 @@ export async function sendNewsletter({
       `,
     }))
 
-    const result = await resend.batch.send(emails)
+    const result = await getResendClient().batch.send(emails)
     results.push(result)
   }
 
